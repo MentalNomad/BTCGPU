@@ -987,16 +987,32 @@ protected:
     }
 };
 
+static bool GetSubmitBlockLegacyFlag(const UniValue& params)
+{
+    if (params.size() < 2) return false;
+
+    if (params.size() >= 3) {
+        if (params[2].isBool()) return params[2].get_bool();
+        if (params[1].isBool()) return params[1].get_bool();
+        if (!params[2].isNull()) return params[2].get_bool();
+        return false;
+    }
+
+    if (params[1].isBool()) return params[1].get_bool();
+    return false;
+}
+
 static RPCHelpMan submitblock()
 {
-    // We allow 3 arguments for compliance with BIP22. Argument 2 is ignored.
+    // We allow 3 arguments for compliance with BIP22. Argument 2 is ignored
+    // unless it is the temporary v0.21.3-beta positional legacy flag.
     return RPCHelpMan{"submitblock",
                 "\nAttempts to submit new block to network.\n"
                 "See https://en.bitcoin.it/wiki/BIP_0022 for full specification.\n",
                 {
                     {"hexdata", RPCArg::Type::STR_HEX, RPCArg::Optional::NO, "the hex-encoded block data to submit"},
-		    {"legacy", RPCArg::Type::BOOL, /* default */ "false", "indicates if the block is in legacy foramt."},
                     {"dummy", RPCArg::Type::STR, /* default */ "ignored", "dummy value, for compatibility with BIP22. This value is ignored."},
+                    {"legacy", RPCArg::Type::BOOL, /* default */ "false", "indicates if the block is in legacy format."},
                 },
                 RPCResult{RPCResult::Type::NONE, "", "Returns JSON Null when valid, a string according to BIP22 otherwise"},
                 RPCExamples{
@@ -1007,10 +1023,7 @@ static RPCHelpMan submitblock()
 {
     std::shared_ptr<CBlock> blockptr = std::make_shared<CBlock>();
     CBlock& block = *blockptr;
-    bool legacy_format = false;
-    if (request.params.size() == 3 && request.params[1].get_bool() == true) {
-        legacy_format = true;
-    }
+    const bool legacy_format = GetSubmitBlockLegacyFlag(request.params);
     if (!DecodeHexBlk(block, request.params[0].get_str(), legacy_format)) {
         throw JSONRPCError(RPC_DESERIALIZATION_ERROR, "Block decode failed");
     }
@@ -1329,7 +1342,7 @@ static const CRPCCommand commands[] =
     { "mining",             "getmininginfo",          &getmininginfo,          {} },
     { "mining",             "prioritisetransaction",  &prioritisetransaction,  {"txid","dummy","fee_delta"} },
     { "mining",             "getblocktemplate",       &getblocktemplate,       {"template_request"} },
-    { "mining",             "submitblock",            &submitblock,            {"hexdata","legacy","dummy"} },
+    { "mining",             "submitblock",            &submitblock,            {"hexdata","dummy","legacy"} },
     { "mining",             "submitheader",           &submitheader,           {"hexdata"} },
     { "mining",             "getblocksubsidy",        &getblocksubsidy,        {"height"} },
 
