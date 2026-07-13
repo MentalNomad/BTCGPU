@@ -11,6 +11,7 @@ Test the following RPCs:
     - getbestblockhash
     - getblockhash
     - getblockheader
+    - getblock
     - getchaintxstats
     - getnetworkhashps
     - verifychain
@@ -28,8 +29,10 @@ from test_framework.blocktools import (
     TIME_GENESIS_BLOCK,
 )
 from test_framework.messages import (
+    CBlock,
     CBlockHeader,
     FromHex,
+    ToHex,
     msg_block,
 )
 from test_framework.p2p import P2PInterface
@@ -59,6 +62,7 @@ class BlockchainTest(BitcoinTestFramework):
         self._test_getchaintxstats()
         self._test_gettxoutsetinfo()
         self._test_getblockheader()
+        self._test_getblock_raw_serialization()
         self._test_getdifficulty()
         self._test_getnetworkhashps()
         self._test_stopatheight()
@@ -302,6 +306,29 @@ class BlockchainTest(BitcoinTestFramework):
         header = FromHex(CBlockHeader(), header_hex)
         header.calc_sha256()
         assert_equal(header.hash, besthash)
+
+    def _test_getblock_raw_serialization(self):
+        node = self.nodes[0]
+        blockhash = node.getblockhash(200)
+
+        # Height 200 is pre-BTG on regtest. The default remains the extended
+        # serialization used by current nodes, while legacy=True preserves the
+        # historical BTCGPU wire format for callers that need it.
+        block_hex = node.getblock(blockhash, 0)
+        block = FromHex(CBlock(), block_hex, legacy=False)
+        assert_equal(ToHex(block, legacy=False), block_hex)
+
+        legacy_block_hex = node.getblock(blockhash, 0, True)
+        legacy_block = FromHex(CBlock(), legacy_block_hex, legacy=True)
+        assert_equal(ToHex(legacy_block, legacy=True), legacy_block_hex)
+
+        header_hex = node.getblockheader(blockhash, False)
+        header = FromHex(CBlockHeader(), header_hex, legacy=False)
+        assert_equal(ToHex(header, legacy=False), header_hex)
+
+        legacy_header_hex = node.getblockheader(blockhash, False, True)
+        legacy_header = FromHex(CBlockHeader(), legacy_header_hex, legacy=True)
+        assert_equal(ToHex(legacy_header, legacy=True), legacy_header_hex)
 
     def _test_getdifficulty(self):
         difficulty = self.nodes[0].getdifficulty()
