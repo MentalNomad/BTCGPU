@@ -262,6 +262,9 @@ BOOST_AUTO_TEST_CASE(versionbits_sanity)
     // Sanity checks of version bit deployments
     const auto chainParams = CreateChainParams(*m_node.args, CBaseChainParams::MAIN);
     const Consensus::Params &mainnetParams = chainParams->GetConsensus();
+    BOOST_CHECK_EQUAL(mainnetParams.nRuleChangeActivationThreshold, 1815);
+    BOOST_CHECK_EQUAL(mainnetParams.nMinerConfirmationWindow, 2016);
+
     for (int i=0; i<(int) Consensus::MAX_VERSION_BITS_DEPLOYMENTS; i++) {
         uint32_t bitmask = VersionBitsMask(mainnetParams, static_cast<Consensus::DeploymentPos>(i));
         // Make sure that no deployment tries to set an invalid bit.
@@ -435,6 +438,27 @@ static void check_computeblockversion(const Consensus::Params& params, Consensus
 
     // Check that we don't signal after activation
     BOOST_CHECK_EQUAL(ComputeBlockVersion(lastBlock, params) & (1<<bit), 0);
+}
+
+BOOST_AUTO_TEST_CASE(testnet_v3_settings)
+{
+    const auto testnetParams = CreateChainParams(*m_node.args, CBaseChainParams::TESTNET);
+    const Consensus::Params& consensus = testnetParams->GetConsensus();
+
+    // BTCGPU Testnet v3 is a separate chain, rather than Bitcoin testnet3.
+    BOOST_CHECK_EQUAL(testnetParams->NetworkIDString(), CBaseChainParams::TESTNET);
+    BOOST_CHECK_EQUAL(testnetParams->GenesisBlock().GetHash(consensus), uint256S("00000000e0781ebe24b91eedc293adfea2f557b53ec379e78959de3853e6f9f6"));
+    BOOST_CHECK_EQUAL(testnetParams->MessageStart()[0], 0xe2);
+    BOOST_CHECK_EQUAL(testnetParams->MessageStart()[1], 0x48);
+    BOOST_CHECK_EQUAL(testnetParams->MessageStart()[2], 0x6e);
+    BOOST_CHECK_EQUAL(testnetParams->MessageStart()[3], 0x45);
+    BOOST_CHECK_EQUAL(testnetParams->GetDefaultPort(), 18338);
+
+    BOOST_CHECK_EQUAL(consensus.CSVHeight, 6048);
+    BOOST_CHECK_EQUAL(consensus.SegwitHeight, 6048);
+    BOOST_CHECK_EQUAL(consensus.MinBIP9WarningHeight, 8064);
+    BOOST_CHECK_EQUAL(consensus.nRuleChangeActivationThreshold, 1512);
+    BOOST_CHECK_EQUAL(consensus.nMinerConfirmationWindow, 2016);
 }
 
 BOOST_AUTO_TEST_CASE(versionbits_computeblockversion)
