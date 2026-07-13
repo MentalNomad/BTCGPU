@@ -226,7 +226,7 @@ void UpdatePSBTOutput(const SigningProvider& provider, PartiallySignedTransactio
     psbt_out.FromSignatureData(sigdata);
 }
 
-bool SignPSBTInput(const SigningProvider& provider, PartiallySignedTransaction& psbt, int index, bool no_forkid, SignatureData* out_sigdata, bool use_dummy)
+bool SignPSBTInput(const SigningProvider& provider, PartiallySignedTransaction& psbt, int index, bool no_forkid, int sighash, SignatureData* out_sigdata, bool use_dummy)
 {
     PSBTInput& input = psbt.inputs.at(index);
     const CMutableTransaction& tx = *psbt.tx;
@@ -269,7 +269,8 @@ bool SignPSBTInput(const SigningProvider& provider, PartiallySignedTransaction& 
     if (use_dummy) {
         sig_complete = ProduceSignature(provider, DUMMY_SIGNATURE_CREATOR, utxo.scriptPubKey, sigdata, no_forkid);
     } else {
-        const int sighash_flag = no_forkid ? SIGHASH_ALL : SIGHASH_ALL | SIGHASH_FORKID;
+        // Retain BTCGPU's height-derived default for callers that do not select a hash type.
+        const int sighash_flag = sighash != 0 ? sighash : (no_forkid ? SIGHASH_ALL : SIGHASH_ALL | SIGHASH_FORKID);
         MutableTransactionSignatureCreator creator(&tx, index, utxo.nValue, no_forkid, sighash_flag);
         sig_complete = ProduceSignature(provider, creator, utxo.scriptPubKey, sigdata, no_forkid);
     }
