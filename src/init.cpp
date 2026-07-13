@@ -64,6 +64,7 @@
 #include <walletinitinterface.h>
 
 #include <functional>
+#include <limits>
 #include <set>
 #include <stdint.h>
 #include <stdio.h>
@@ -89,6 +90,16 @@ static bool fFeeEstimatesInitialized = false;
 static const bool DEFAULT_PROXYRANDOMIZE = true;
 static const bool DEFAULT_REST_ENABLE = false;
 static const bool DEFAULT_STOPAFTERBLOCKIMPORT = false;
+
+bool SetBTGHeight(Consensus::Params& params, int64_t height)
+{
+    if (height < std::numeric_limits<int>::min() || height > std::numeric_limits<int>::max()) {
+        return false;
+    }
+
+    params.BTGHeight = static_cast<int>(height);
+    return true;
+}
 
 #ifdef WIN32
 // Win32 LevelDB doesn't use filedescriptors, and the ones used for
@@ -1102,8 +1113,12 @@ bool AppInitParameterInteraction(const ArgsManager& args)
     }
 
     if (args.IsArgSet("-btgheight")) {
-        int64_t* btgHeight = (int64_t*)&chainparams.GetConsensus().BTGHeight;
-        *btgHeight = args.GetArg("-btgheight", 2000);
+        const int64_t btgHeight = args.GetArg("-btgheight", 2000);
+        auto& consensus_params = const_cast<Consensus::Params&>(chainparams.GetConsensus());
+        if (!SetBTGHeight(consensus_params, btgHeight)) {
+            return InitError(strprintf(_("-btgheight must be between %d and %d"),
+                                       std::numeric_limits<int>::min(), std::numeric_limits<int>::max()));
+        }
     }
 
     // mempool limits

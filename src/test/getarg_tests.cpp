@@ -3,15 +3,19 @@
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 
 #include <test/util/setup_common.h>
+#include <consensus/params.h>
 #include <util/strencodings.h>
 #include <util/system.h>
 
 #include <string>
+#include <limits>
 #include <utility>
 #include <vector>
 
 #include <boost/algorithm/string.hpp>
 #include <boost/test/unit_test.hpp>
+
+bool SetBTGHeight(Consensus::Params& params, int64_t height);
 
 namespace getarg_tests{
     class LocalTestingSetup : BasicTestingSetup {
@@ -151,6 +155,22 @@ BOOST_AUTO_TEST_CASE(intarg)
     ResetArgs("-foo=NaN -bar=NotANumber");
     BOOST_CHECK_EQUAL(m_args.GetArg("-foo", 1), 0);
     BOOST_CHECK_EQUAL(m_args.GetArg("-bar", 11), 0);
+}
+
+BOOST_AUTO_TEST_CASE(btgheight)
+{
+    Consensus::Params params{};
+    params.BTGHeight = 491407;
+    params.BTGZawyLWMAHeight = 536200;
+
+    BOOST_CHECK(SetBTGHeight(params, 2500));
+    BOOST_CHECK_EQUAL(params.BTGHeight, 2500);
+    BOOST_CHECK_EQUAL(params.BTGZawyLWMAHeight, 536200);
+
+    BOOST_CHECK(!SetBTGHeight(params, static_cast<int64_t>(std::numeric_limits<int>::min()) - 1));
+    BOOST_CHECK(!SetBTGHeight(params, static_cast<int64_t>(std::numeric_limits<int>::max()) + 1));
+    BOOST_CHECK_EQUAL(params.BTGHeight, 2500);
+    BOOST_CHECK_EQUAL(params.BTGZawyLWMAHeight, 536200);
 }
 
 BOOST_AUTO_TEST_CASE(doubledash)
