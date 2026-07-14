@@ -25,7 +25,7 @@ BITCOIN_INCLUDES=-I$(builddir) -I$(srcdir)/secp256k1/include $(BDB_CPPFLAGS) $(B
 BITCOIN_INCLUDES += $(UNIVALUE_CFLAGS)
 
 BUILT_SOURCES = embedded_asmap.h
-CLEANFILES += embedded_asmap.h
+CLEANFILES = embedded_asmap.h
 
 embedded_asmap.h: $(srcdir)/node/data/ip_asn.dat $(top_srcdir)/contrib/asmap/embed.py
 	$(AM_V_GEN)$(PYTHON) $(top_srcdir)/contrib/asmap/embed.py $< $@
