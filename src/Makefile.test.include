@@ -1276,7 +1276,7 @@ endif # ENABLE_FUZZ
 nodist_test_test_bitcoin_SOURCES = $(GENERATED_TEST_FILES)
 
 $(BITCOIN_TESTS): $(GENERATED_TEST_FILES)
-test/addrman_tests.cpp: embedded_asmap.h
+test/test_bitcoin-addrman_tests.$(OBJEXT): embedded_asmap.h
 
 CLEAN_BITCOIN_TEST = test/*.gcda test/*.gcno test/fuzz/*.gcda test/fuzz/*.gcno test/util/*.gcda test/util/*.gcno $(GENERATED_TEST_FILES) $(BITCOIN_TESTS:=.log)
 
