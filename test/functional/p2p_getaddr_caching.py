@@ -43,6 +43,8 @@ class AddrTest(BitcoinTestFramework):
     def set_test_params(self):
         self.setup_clean_chain = False
         self.num_nodes = 1
+        # This test's address-count threshold assumes legacy /16 bucketing.
+        self.extra_args = [["-asmap=0"]]
 
     def run_test(self):
         self.log.info('Fill peer AddrMan with a lot of records')

@@ -44,7 +44,8 @@ class NetTest(BitcoinTestFramework):
     def set_test_params(self):
         self.setup_clean_chain = True
         self.num_nodes = 2
-        self.extra_args = [["-minrelaytxfee=0.00001000"], ["-minrelaytxfee=0.00000500"]]
+        # test_getnodeaddresses() uses a legacy address-count threshold.
+        self.extra_args = [["-minrelaytxfee=0.00001000", "-asmap=0"], ["-minrelaytxfee=0.00000500", "-asmap=0"]]
         self.supports_cli = False
 
     def run_test(self):
