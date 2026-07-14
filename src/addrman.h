@@ -307,6 +307,9 @@ public:
     // Read asmap from provided binary file
     static std::vector<bool> DecodeAsmap(fs::path path);
 
+    // Decode asmap from binary data embedded in the executable.
+    static std::vector<bool> DecodeAsmap(const std::vector<unsigned char>& data);
+
 
     /**
      * Serialized format.

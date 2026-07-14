@@ -142,6 +142,14 @@ Add a node to connect to and attempt to keep the connection open (see
 the `addnode` RPC command help for more info). This option can be
 specified multiple times to add multiple nodes.
 .HP
+\fB\-asmap=\fR<file>
+.IP
+Use an ASN map for peer address bucketing. By default, the embedded BTG
+map is used. \fB\-asmap=0\fR disables ASN bucketing and uses legacy /16
+prefix bucketing. \fB\-asmap=1\fR (or \fB\-asmap\fR) explicitly uses the
+embedded map; a file path overrides it. This affects peer grouping only,
+not consensus or peer admission.
+.HP
 \fB\-banscore=\fR<n>
 .IP
 Threshold for disconnecting misbehaving peers (default: 100)

@@ -2,6 +2,7 @@
 // Distributed under the MIT software license, see the accompanying
 // file COPYING or http://www.opensource.org/licenses/mit-license.php.
 #include <addrman.h>
+#include <embedded_asmap.h>
 #include <test/data/asmap.raw.h>
 #include <test/util/setup_common.h>
 #include <util/asmap.h>
@@ -121,6 +122,15 @@ static std::vector<bool> FromBytes(const unsigned char* source, int vector_size)
 
 
 BOOST_FIXTURE_TEST_SUITE(addrman_tests, BasicTestingSetup)
+
+BOOST_AUTO_TEST_CASE(embedded_asmap_decode)
+{
+    const std::vector<unsigned char> data(embedded_asmap::data, embedded_asmap::data + embedded_asmap::size);
+    const std::vector<bool> asmap = CAddrMan::DecodeAsmap(data);
+    BOOST_REQUIRE(!asmap.empty());
+    BOOST_CHECK_EQUAL(ResolveIP("8.8.8.8").GetMappedAS(asmap), 15169U);
+    BOOST_CHECK_EQUAL(ResolveIP("8.8.8.8").GetMappedAS(std::vector<bool>()), 0U);
+}
 
 BOOST_AUTO_TEST_CASE(addrman_simple)
 {

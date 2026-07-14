@@ -9,6 +9,8 @@
 
 #include <init.h>
 
+#include <embedded_asmap.h>
+
 #include <addrman.h>
 #include <amount.h>
 #include <banman.h>
@@ -112,7 +114,10 @@ bool SetBTGHeight(Consensus::Params& params, int64_t height)
 
 static const char* FEE_ESTIMATES_FILENAME="fee_estimates.dat";
 
-static const char* DEFAULT_ASMAP_FILENAME="ip_asn.map";
+static std::vector<bool> DecodeEmbeddedAsmap()
+{
+    return CAddrMan::DecodeAsmap(std::vector<unsigned char>(embedded_asmap::data, embedded_asmap::data + embedded_asmap::size));
+}
 
 /**
  * The PID file facilities.
@@ -454,7 +459,7 @@ void SetupServerArgs(NodeContext& node)
                  ArgsManager::ALLOW_ANY, OptionsCategory::OPTIONS);
 
     argsman.AddArg("-addnode=<ip>", "Add a node to connect to and attempt to keep the connection open (see the `addnode` RPC command help for more info). This option can be specified multiple times to add multiple nodes.", ArgsManager::ALLOW_ANY | ArgsManager::NETWORK_ONLY, OptionsCategory::CONNECTION);
-    argsman.AddArg("-asmap=<file>", strprintf("Specify asn mapping used for bucketing of the peers (default: %s). Relative paths will be prefixed by the net-specific datadir location.", DEFAULT_ASMAP_FILENAME), ArgsManager::ALLOW_ANY, OptionsCategory::CONNECTION);
+    argsman.AddArg("-asmap=<file>", "Specify ASN mapping used for peer bucketing. By default, the embedded mapping is used. Use -asmap=0 to disable ASN bucketing, -asmap or -asmap=1 to select the embedded mapping, or a file path to select an external mapping. Relative file paths are prefixed by the net-specific datadir location.", ArgsManager::ALLOW_ANY, OptionsCategory::CONNECTION);
     argsman.AddArg("-bantime=<n>", strprintf("Default duration (in seconds) of manually configured bans (default: %u)", DEFAULT_MISBEHAVING_BANTIME), ArgsManager::ALLOW_ANY, OptionsCategory::CONNECTION);
     argsman.AddArg("-bind=<addr>[:<port>][=onion]", strprintf("Bind to given address and always listen on it (default: 0.0.0.0). Use [host]:port notation for IPv6. Append =onion to tag any incoming connections to that address and port as incoming Tor connections (default: 127.0.0.1:%u=onion, testnet: 127.0.0.1:%u=onion, signet: 127.0.0.1:%u=onion, regtest: 127.0.0.1:%u=onion)", defaultBaseParams->OnionServiceTargetPort(), testnetBaseParams->OnionServiceTargetPort(), signetBaseParams->OnionServiceTargetPort(), regtestBaseParams->OnionServiceTargetPort()), ArgsManager::ALLOW_ANY | ArgsManager::NETWORK_ONLY, OptionsCategory::CONNECTION);
     argsman.AddArg("-connect=<ip>", "Connect only to the specified node; -noconnect disables automatic connections (the rules for this peer are the same as for -addnode). This option can be specified multiple times to connect to multiple nodes.", ArgsManager::ALLOW_ANY | ArgsManager::NETWORK_ONLY, OptionsCategory::CONNECTION);
@@ -1516,12 +1521,21 @@ bool AppInitMain(const util::Ref& context, NodeContext& node, interfaces::BlockA
             return InitError(ResolveErrMsg("externalip", strAddr));
     }
 
-    // Read asmap file if configured
-    if (args.IsArgSet("-asmap")) {
-        fs::path asmap_path = fs::path(args.GetArg("-asmap", ""));
-        if (asmap_path.empty()) {
-            asmap_path = DEFAULT_ASMAP_FILENAME;
+    // Use the embedded asmap unless an external map or legacy bucketing is requested.
+    const std::string asmap_arg = args.GetArg("-asmap", "");
+    if (args.IsArgNegated("-asmap")) {
+        LogPrintf("ASmap disabled; using /16 prefix for IP bucketing\n");
+    } else if (!args.IsArgSet("-asmap") || asmap_arg.empty() || asmap_arg == "1") {
+        std::vector<bool> asmap = DecodeEmbeddedAsmap();
+        if (asmap.empty()) {
+            LogPrintf("Embedded asmap failed sanity check; falling back to /16 prefix for IP bucketing\n");
+        } else {
+            const uint256 asmap_version = SerializeHash(asmap);
+            node.connman->SetAsmap(std::move(asmap));
+            LogPrintf("Using embedded asmap version %s for IP bucketing\n", asmap_version.ToString());
         }
+    } else {
+        fs::path asmap_path = fs::path(asmap_arg);
         if (!asmap_path.is_absolute()) {
             asmap_path = GetDataDir() / asmap_path;
         }
@@ -1536,9 +1550,7 @@ bool AppInitMain(const util::Ref& context, NodeContext& node, interfaces::BlockA
         }
         const uint256 asmap_version = SerializeHash(asmap);
         node.connman->SetAsmap(std::move(asmap));
-        LogPrintf("Using asmap version %s for IP bucketing\n", asmap_version.ToString());
-    } else {
-        LogPrintf("Using /16 prefix for IP bucketing\n");
+        LogPrintf("Using external asmap version %s for IP bucketing\n", asmap_version.ToString());
     }
 
 #if ENABLE_ZMQ

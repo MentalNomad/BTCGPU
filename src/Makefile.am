@@ -24,6 +24,12 @@ BITCOIN_INCLUDES=-I$(builddir) -I$(srcdir)/secp256k1/include $(BDB_CPPFLAGS) $(B
 
 BITCOIN_INCLUDES += $(UNIVALUE_CFLAGS)
 
+BUILT_SOURCES = embedded_asmap.h
+CLEANFILES += embedded_asmap.h
+
+embedded_asmap.h: $(srcdir)/node/data/ip_asn.dat $(top_srcdir)/contrib/asmap/embed.py
+	$(AM_V_GEN)$(PYTHON) $(top_srcdir)/contrib/asmap/embed.py $< $@
+
 LIBBITCOIN_SERVER=libbitcoin_server.a
 LIBBITCOIN_COMMON=libbitcoin_common.a
 LIBBITCOIN_CONSENSUS=libbitcoin_consensus.a
@@ -282,6 +288,7 @@ libbitcoin_util_a-clientversion.$(OBJEXT): obj/build.h
 # libbitcoin_common or libbitcoin_util libraries, instead.
 libbitcoin_server_a_CPPFLAGS = $(AM_CPPFLAGS) $(BITCOIN_INCLUDES) $(MINIUPNPC_CPPFLAGS) $(EVENT_CFLAGS) $(EVENT_PTHREADS_CFLAGS)
 libbitcoin_server_a_CXXFLAGS = $(AM_CXXFLAGS) $(PIE_FLAGS)
+init.$(OBJEXT): embedded_asmap.h
 libbitcoin_server_a_SOURCES = \
   addrdb.cpp \
   addrman.cpp \
@@ -728,7 +735,7 @@ CLEANFILES += wallet/test/*.gcda wallet/test/*.gcno
 CLEANFILES += zmq/*.gcda zmq/*.gcno
 CLEANFILES += obj/build.h
 
-EXTRA_DIST = $(CTAES_DIST)
+EXTRA_DIST = $(CTAES_DIST) node/data/ip_asn.dat $(top_srcdir)/contrib/asmap/embed.py
 
 
 config/bitcoin-config.h: config/stamp-h1

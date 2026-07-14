@@ -72,6 +72,7 @@ src/qt/bitcoin-qt.includes
 *.pb.cc
 *.pb.h
 *.dat
+!src/node/data/ip_asn.dat
 
 *.log
 *.trs
@@ -147,4 +148,5 @@ db4/
 
 osx_volname
 dist/
+src/embedded_asmap.h
 *.background.tiff
