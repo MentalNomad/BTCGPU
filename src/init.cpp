@@ -1523,7 +1523,7 @@ bool AppInitMain(const util::Ref& context, NodeContext& node, interfaces::BlockA
 
     // Use the embedded asmap unless an external map or legacy bucketing is requested.
     const std::string asmap_arg = args.GetArg("-asmap", "");
-    if (args.IsArgNegated("-asmap")) {
+    if (args.IsArgNegated("-asmap") || asmap_arg == "0") {
         LogPrintf("ASmap disabled; using /16 prefix for IP bucketing\n");
     } else if (!args.IsArgSet("-asmap") || asmap_arg.empty() || asmap_arg == "1") {
         std::vector<bool> asmap = DecodeEmbeddedAsmap();
