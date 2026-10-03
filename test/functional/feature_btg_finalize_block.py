@@ -327,6 +327,10 @@ class FinalizeBlockTest(BitcoinTestFramework):
         reboot_autofinalized_block = blocks[10]
         new_tip = blocks[-1]
         wait_for_tip(delay_node, new_tip)
+        # Synchronize before advancing mocktime by two hours. Otherwise a
+        # delayed block download can immediately time out and disconnect the
+        # peer carrying this chain.
+        wait_for_tip(alt_delay_node, new_tip)
 
         assert_equal(delay_node.getfinalizedblockhash(), str())
 
