@@ -1,1 +1,2 @@
 src/clientversion.cpp export-subst
+src/node/data/ip_asn.dat binary

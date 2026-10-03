@@ -14,9 +14,10 @@ error.
 ## Bundled map provenance
 
 * Source: `bitcoin-core/asmap-data`, commit
-  `1cd044f876c7e3cd260b243a350b30f55afdabac`.
-* Artifact: `2026/1776960000_asmap.dat` (filled encoding).
-* SHA-256: `0538a45602c588009e1b418f5297bfedb532888e0e3c36d075e5e0d13e92a237`.
+  `aaa9438a049cb9eb8dbb15d2cabfb7abba8862da`.
+* Artifact: `2026/1788801420_asmap.dat` (filled encoding, 1,582,208 bytes),
+  introduced by upstream commit `45d2c3c03e37f66f1c4fc7324e0a538b379739d1`.
+* SHA-256: `03580ade8ec0036ad3d6a5a91602b995c89387f722d3fee58127219de6aafc12`.
 * Verification: the `fjahr` detached signature over the epoch's `SHA256SUMS`
   verified with the repository-provided builder key
   `B45AB6D20861AC21D276B826F13D1E9D890798CD`.

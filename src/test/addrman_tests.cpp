@@ -126,6 +126,7 @@ BOOST_FIXTURE_TEST_SUITE(addrman_tests, BasicTestingSetup)
 BOOST_AUTO_TEST_CASE(embedded_asmap_decode)
 {
     const std::vector<unsigned char> data(embedded_asmap::data, embedded_asmap::data + embedded_asmap::size);
+    BOOST_CHECK_EQUAL(data.size(), 1582208U);
     const std::vector<bool> asmap = CAddrMan::DecodeAsmap(data);
     BOOST_REQUIRE(!asmap.empty());
     BOOST_CHECK_EQUAL(ResolveIP("8.8.8.8").GetMappedAS(asmap), 15169U);
