@@ -13,6 +13,11 @@
       <ObjectFileName>$(IntDir)wallet_init.obj</ObjectFileName>
     </ClCompile>
   </ItemGroup>
+  <Target Name="EmbeddedAsmapHeaderGen" BeforeTargets="PrepareForBuild"
+          Inputs="$(MSBuildProjectDirectory)\..\..\src\node\data\ip_asn.dat;$(MSBuildProjectDirectory)\..\..\contrib\asmap\embed.py"
+          Outputs="$(MSBuildProjectDirectory)\..\..\src\embedded_asmap.h">
+    <Exec Command="py -3 &quot;$(MSBuildProjectDirectory)\..\..\contrib\asmap\embed.py&quot; &quot;$(MSBuildProjectDirectory)\..\..\src\node\data\ip_asn.dat&quot; &quot;$(MSBuildProjectDirectory)\..\..\src\embedded_asmap.h&quot;" />
+  </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <Import Project="..\common.vcxproj" />
