@@ -288,13 +288,12 @@ protected:
     void SetServices_(const CService &addr, ServiceFlags nServices) EXCLUSIVE_LOCKS_REQUIRED(cs);
 
 public:
-    // Compressed IP->ASN mapping, loaded from a file when a node starts.
-    // Should be always empty if no file was provided.
-    // This mapping is then used for bucketing nodes in Addrman.
+    // Compressed IP->ASN mapping selected at startup. By default this is the
+    // embedded map. It is empty if ASmap is disabled or fails validation.
+    // This mapping is used for bucketing addresses in AddrMan.
     //
-    // If asmap is provided, nodes will be bucketed by
-    // AS they belong to, in order to make impossible for a node
-    // to connect to several nodes hosted in a single AS.
+    // If an asmap is active, addresses are bucketed by the AS they belong to,
+    // reducing the chance of selecting many peers from the same AS.
     // This is done in response to Erebus attack, but also to generally
     // diversify the connections every node creates,
     // especially useful when a large fraction of nodes

@@ -25,6 +25,7 @@ import os
 import shutil
 
 from test_framework.test_framework import BitcoinTestFramework
+from test_framework.util import assert_equal
 
 ASMAP = '../../src/test/data/asmap.raw' # path to unit test skeleton asmap
 VERSION = 'fec61fa21a9f46f3b17bdcd660d7f4cd90b966aad3aec593c99b35f0aca15853'
@@ -93,9 +94,14 @@ class AsmapTest(BitcoinTestFramework):
         self.log.info('Test legacy peers.dat re-bucketing on embedded-map startup')
         self.stop_node(0)
         self.start_node(0, ['-asmap=0'])
+        assert_equal(self.node.addpeeraddress('8.8.8.8', 8333), {'success': True})
+        assert any(addr['address'] == '8.8.8.8' for addr in self.node.getnodeaddresses(0))
         self.stop_node(0)
-        with self.node.assert_debug_log(['Using embedded asmap version']):
-            self.start_node(0)
+        assert os.path.isfile(os.path.join(self.datadir, 'peers.dat'))
+        with self.node.assert_debug_log(['Using embedded asmap version',
+                                         'Bucketing method was updated, re-bucketing addrman entries from disk']):
+            self.start_node(0, ['-debug=addrman'])
+        assert any(addr['address'] == '8.8.8.8' for addr in self.node.getnodeaddresses(0))
 
     def run_test(self):
         self.node = self.nodes[0]

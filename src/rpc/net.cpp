@@ -105,7 +105,7 @@ static RPCHelpMan getpeerinfo()
                             {RPCResult::Type::STR, "addrlocal", "(ip:port) Local address as reported by the peer"},
                             {RPCResult::Type::STR, "network", "Network (ipv4, ipv6, or onion) the peer connected through"},
                             {RPCResult::Type::NUM, "mapped_as", "The AS in the BGP route to the peer used for diversifying\n"
-                                                                "peer selection (only available if the asmap config flag is set)"},
+                                                                "peer selection (available when an ASmap is active, by default)"},
                             {RPCResult::Type::STR_HEX, "services", "The services offered"},
                             {RPCResult::Type::ARR, "servicesnames", "the services offered, in human-readable form",
                             {

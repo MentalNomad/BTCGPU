@@ -636,14 +636,20 @@ std::vector<bool> CAddrMan::DecodeAsmap(fs::path path)
         LogPrintf("Failed to open asmap file from disk\n");
         return {};
     }
-    fseek(filestr, 0, SEEK_END);
-    int length = ftell(filestr);
-    LogPrintf("Opened asmap file %s (%d bytes) from disk\n", path, length);
-    fseek(filestr, 0, SEEK_SET);
+    if (fseek(filestr, 0, SEEK_END) != 0) {
+        LogPrintf("Failed to seek asmap file %s\n", path);
+        return {};
+    }
+    const long length = ftell(filestr);
+    if (length < 0 || fseek(filestr, 0, SEEK_SET) != 0) {
+        LogPrintf("Failed to read size of asmap file %s\n", path);
+        return {};
+    }
+    LogPrintf("Opened asmap file %s (%ld bytes) from disk\n", path, length);
     std::vector<unsigned char> data;
-    data.reserve(length);
+    data.reserve(static_cast<size_t>(length));
     char cur_byte;
-    for (int i = 0; i < length; ++i) {
+    for (long i = 0; i < length; ++i) {
         file >> cur_byte;
         data.push_back(static_cast<unsigned char>(cur_byte));
     }
