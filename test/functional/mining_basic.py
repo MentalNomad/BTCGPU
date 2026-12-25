@@ -91,6 +91,12 @@ class MiningTest(BitcoinTestFramework):
 
         # Mine a block to leave initial block download
         node.generatetoaddress(1, node.get_deterministic_priv_key().address)
+        self.log.info("submitblock: Test legacy argument compatibility")
+        legacy_block = node.getblock(node.getbestblockhash(), False, True)
+        assert_equal('duplicate', node.submitblock(legacy_block, '', True))
+        assert_equal('duplicate', node.submitblock(legacy_block, True, ''))
+        assert_equal('duplicate', node.submitblock(hexdata=legacy_block, legacy=True))
+
         tmpl = node.getblocktemplate(NORMAL_GBT_REQUEST_PARAMS)
         self.log.info("getblocktemplate: Test capability advertised")
         assert 'proposal' in tmpl['capabilities']

@@ -245,9 +245,10 @@ public:
         consensus.BIP65Height = -1;
         consensus.BIP66Height = -1;
 
-        consensus.CSVHeight = 770112; // 00000000025e930139bac5c6c31a403776da130831ab85be56578f3fa75369bb
-        consensus.SegwitHeight = 834624; // 00000000002b980fcd729daaa248fd9316a5200e9b367f4ff2c42453e84201ca
-        consensus.MinBIP9WarningHeight = 836640; // segwit activation height + miner confirmation window
+        // Testnet v3 locked in CSV and SegWit at height 4032 and activated both at 6048.
+        consensus.CSVHeight = 6048;
+        consensus.SegwitHeight = 6048;
+        consensus.MinBIP9WarningHeight = 8064; // activation height + miner confirmation window
         consensus.BTGHeight = 1;
         consensus.BTGZawyLWMAHeight = -1; // Activated on testnet
         consensus.BTGEquihashForkHeight = 14300;

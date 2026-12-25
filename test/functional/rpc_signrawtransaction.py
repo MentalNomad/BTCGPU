@@ -20,6 +20,7 @@ class SignRawTransactionsTest(BitcoinTestFramework):
     def set_test_params(self):
         self.setup_clean_chain = True
         self.num_nodes = 2
+        self.extra_args = [["-btgheight=105"], ["-btgheight=105"]]
 
     def skip_test_if_missing_module(self):
         self.skip_if_no_wallet()
@@ -164,6 +165,55 @@ class SignRawTransactionsTest(BitcoinTestFramework):
         assert_equal(signedtx2["complete"], True)
         assert_equal(signedtx["hex"], signedtx2["hex"])
         self.nodes[0].walletlock()
+
+    def test_forkid_anyonecanpay(self):
+        self.log.info("Test pre- and post-BTG-height ForkID signing with ANYONECANPAY")
+        self.nodes[0].generate(101)
+        address = self.nodes[1].getnewaddress(address_type="legacy")
+        txid = self.nodes[0].sendtoaddress(address, 1)
+        self.nodes[0].generate(1)
+        self.sync_all()
+
+        prevtx = self.nodes[0].decoderawtransaction(self.nodes[0].gettransaction(txid)["hex"])
+        vout = next(i for i, output in enumerate(prevtx["vout"])
+                    if address in output["scriptPubKey"]["addresses"])
+        amount = prevtx["vout"][vout]["value"]
+        prevout = {
+            "txid": txid,
+            "vout": vout,
+            "scriptPubKey": prevtx["vout"][vout]["scriptPubKey"]["hex"],
+            "amount": amount,
+        }
+        spending = self.nodes[0].createrawtransaction(
+            [{"txid": txid, "vout": vout}], {self.nodes[0].getnewaddress(): Decimal("0.999")})
+        pre_wallet = self.nodes[1].signrawtransactionwithwallet(spending, [prevout], "ALL|ANYONECANPAY")
+        assert_equal(pre_wallet["complete"], True)
+        assert_equal(self._signature_hashtype(pre_wallet["hex"]), 0x81)
+
+        if not self.options.descriptors:
+            key = self.nodes[1].dumpprivkey(address)
+            pre_key = self.nodes[0].signrawtransactionwithkey(spending, [key], [prevout], "ALL|ANYONECANPAY")
+            assert_equal(pre_key["complete"], True)
+            assert_equal(self._signature_hashtype(pre_key["hex"]), 0x81)
+
+        self.nodes[0].generate(3)
+        self.sync_all()
+        post_wallet = self.nodes[1].signrawtransactionwithwallet(spending, [prevout], "ALL|FORKID|ANYONECANPAY")
+        assert_equal(post_wallet["complete"], True)
+        assert_equal(self._signature_hashtype(post_wallet["hex"]), 0xc1)
+
+        if not self.options.descriptors:
+            post_key = self.nodes[0].signrawtransactionwithkey(spending, [key], [prevout], "ALL|FORKID|ANYONECANPAY")
+            assert_equal(post_key["complete"], True)
+            assert_equal(self._signature_hashtype(post_key["hex"]), 0xc1)
+
+    @staticmethod
+    def _signature_hashtype(rawtx):
+        tx = CTransaction()
+        tx.deserialize(BytesIO(hex_str_to_bytes(rawtx)))
+        script_sig = tx.vin[0].scriptSig
+        signature_length = script_sig[0]
+        return script_sig[signature_length]
 
     def witness_script_test(self):
         self.log.info("Test signing transaction to P2SH-P2WSH addresses without wallet")
@@ -314,6 +364,7 @@ class SignRawTransactionsTest(BitcoinTestFramework):
     def run_test(self):
         self.successful_signing_test()
         self.script_verification_error_test()
+        self.test_forkid_anyonecanpay()
         self.witness_script_test()
         self.OP_1NEGATE_test()
         self.test_with_lock_outputs()
