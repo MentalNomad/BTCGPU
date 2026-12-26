@@ -218,7 +218,7 @@ void UpdatePSBTOutput(const SigningProvider& provider, PartiallySignedTransactio
     // Construct a would-be spend of this output, to update sigdata with.
     // Note that ProduceSignature is used to fill in metadata (not actual signatures),
     // so provider does not need to provide any private keys (it can be a HidingSigningProvider).
-    const int sighash_flag = no_forkid ? SIGHASH_ALL : SIGHASH_ALL | SIGHASH_FORKID;
+    const int sighash_flag = BTGAllSigHash(no_forkid);
     MutableTransactionSignatureCreator creator(psbt.tx.get_ptr(), /* index */ 0, out.nValue, no_forkid, sighash_flag);
     ProduceSignature(provider, creator, out.scriptPubKey, sigdata, no_forkid);
 
@@ -270,7 +270,7 @@ bool SignPSBTInput(const SigningProvider& provider, PartiallySignedTransaction& 
         sig_complete = ProduceSignature(provider, DUMMY_SIGNATURE_CREATOR, utxo.scriptPubKey, sigdata, no_forkid);
     } else {
         // Retain BTCGPU's height-derived default for callers that do not select a hash type.
-        const int sighash_flag = sighash != 0 ? sighash : (no_forkid ? SIGHASH_ALL : SIGHASH_ALL | SIGHASH_FORKID);
+        const int sighash_flag = sighash != 0 ? sighash : BTGAllSigHash(no_forkid);
         MutableTransactionSignatureCreator creator(&tx, index, utxo.nValue, no_forkid, sighash_flag);
         sig_complete = ProduceSignature(provider, creator, utxo.scriptPubKey, sigdata, no_forkid);
     }

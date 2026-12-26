@@ -37,6 +37,12 @@ class PSBTForkIDTest(BitcoinTestFramework):
         rawtx = node.finalizepsbt(processed["psbt"])["hex"]
         assert_equal(self._signature_hashtype(rawtx), expected_sighash)
 
+        payment = node.send(outputs=[{destination: Decimal("1")}], options={"replaceable": True})
+        assert_equal(payment["complete"], True)
+        assert payment["txid"] in node.getrawmempool()
+        default_sighash = expected_sighash & ~0x80
+        assert_equal(self._signature_hashtype(node.gettransaction(payment["txid"])["hex"]), default_sighash)
+
     @staticmethod
     def _signature_hashtype(rawtx):
         tx = CTransaction()

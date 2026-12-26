@@ -34,6 +34,11 @@ enum
     SIGHASH_INPUT_MASK = 0x80,
 };
 
+constexpr int BTGAllSigHash(bool no_forkid)
+{
+    return no_forkid ? SIGHASH_ALL : SIGHASH_ALL | SIGHASH_FORKID;
+}
+
 /** Fork IDs **/
 enum
 {
