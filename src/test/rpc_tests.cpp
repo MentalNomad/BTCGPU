@@ -320,6 +320,19 @@ BOOST_AUTO_TEST_CASE(rpc_ban)
     BOOST_CHECK_EQUAL(adr.get_str(), "2001:4d48:ac57:400:cacf:e9ff:fe1d:9c63/128");
 }
 
+BOOST_AUTO_TEST_CASE(rpc_convert_submitblock)
+{
+    const auto historical = RPCConvertValues("submitblock", {"00", "", "true"});
+    BOOST_CHECK_EQUAL(historical[1].get_str(), "");
+    BOOST_CHECK(historical[2].get_bool());
+    const auto beta = RPCConvertValues("submitblock", {"00", "false", "ignored"});
+    BOOST_CHECK(!beta[1].get_bool());
+    BOOST_CHECK_EQUAL(beta[2].get_str(), "ignored");
+    const auto named = RPCConvertNamedValues("submitblock", {"hexdata=00", "dummy=ignored", "legacy=true"});
+    BOOST_CHECK_EQUAL(named["dummy"].get_str(), "ignored");
+    BOOST_CHECK(named["legacy"].get_bool());
+}
+
 BOOST_AUTO_TEST_CASE(rpc_convert_values_generatetoaddress)
 {
     UniValue result;
