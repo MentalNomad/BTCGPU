@@ -4183,7 +4183,7 @@ static RPCHelpMan send()
 	        LOCK(cs_main);
 	        no_forkid = !IsBTGHardForkEnabledForCurrentBlock(Params().GetConsensus());
 	    }
-            const TransactionError err = pwallet->FillPSBT(psbtx, complete, no_forkid, SIGHASH_ALL, true, false);
+            const TransactionError err = pwallet->FillPSBT(psbtx, complete, no_forkid, BTGAllSigHash(no_forkid), true, false);
             if (err != TransactionError::OK) {
                 throw JSONRPCTransactionError(err);
             }

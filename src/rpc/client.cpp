@@ -93,7 +93,7 @@ static const CRPCConvertParam vRPCConvertParams[] =
     { "getblock", 2, "legacy" },
     { "getblockheader", 1, "verbose" },
     { "getblockheader", 2, "legacy" },
-    { "submitblock", 1, "legacy" },
+    { "submitblock", 2, "legacy" },
     { "getchaintxstats", 0, "nblocks" },
     { "gettransaction", 1, "include_watchonly" },
     { "gettransaction", 2, "verbose" },
@@ -246,7 +246,16 @@ UniValue RPCConvertValues(const std::string &strMethod, const std::vector<std::s
     for (unsigned int idx = 0; idx < strParams.size(); idx++) {
         const std::string& strVal = strParams[idx];
 
-        if (!rpcCvtTable.convert(strMethod, idx)) {
+        // submitblock accepts both (hex, dummy, legacy) and the beta
+        // (hex, legacy, dummy). Only a JSON boolean selects the beta form.
+        if (strMethod == "submitblock" && (idx == 1 || (idx == 2 && params[1].isBool()))) {
+            UniValue parsed;
+            if (parsed.read(strVal) && parsed.isBool()) {
+                params.push_back(parsed);
+            } else {
+                params.push_back(strVal);
+            }
+        } else if (!rpcCvtTable.convert(strMethod, idx)) {
             // insert string value directly
             params.push_back(strVal);
         } else {

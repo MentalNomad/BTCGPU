@@ -79,7 +79,7 @@ void PSBTOperationsDialog::signTransaction()
         LOCK(cs_main);
         no_forkid = !IsBTGHardForkEnabledForCurrentBlock(Params().GetConsensus());
     }
-    TransactionError err = m_wallet_model->wallet().fillPSBT(SIGHASH_ALL, true /* sign */, true /* bip32derivs */, m_transaction_data, complete, &n_signed, no_forkid);
+    TransactionError err = m_wallet_model->wallet().fillPSBT(BTGAllSigHash(no_forkid), true /* sign */, true /* bip32derivs */, m_transaction_data, complete, &n_signed, no_forkid);
 
     if (err != TransactionError::OK) {
         showStatus(tr("Failed to sign transaction: %1")
